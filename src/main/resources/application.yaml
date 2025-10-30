@@ -1,0 +1,14 @@
+bot:
+  token: ${TELEGRAM_BOT_TOKE}
+  controller:
+    default: ${TELEGRAM_BOT_CONTROLLER_DEFAULT}
+
+spring:
+  datasource:
+    url: ${DATABASE_URL}
+    username: ${DATABASE_USER_NAME}
+    password: ${DATABASE_PASSWORD}
+    driverClassName: ${DATABASE_DRIVER}
+  jpa:
+    hibernate:
+      ddl-auto: update

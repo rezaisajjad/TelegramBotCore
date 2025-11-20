@@ -1,5 +1,5 @@
 bot:
-  token: ${TELEGRAM_BOT_TOKE}
+  token: ${TELEGRAM_BOT_TOKEN}
   controller:
     default: ${TELEGRAM_BOT_CONTROLLER_DEFAULT}
 

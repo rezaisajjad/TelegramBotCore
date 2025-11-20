@@ -56,7 +56,7 @@ public class ChatController {
     @StatusMapping(value = "FORTH")
     public String h4(TelegramMessage message) {
         handler(message);
-        return "FORTH";
+        return "INITIAL_STATUS";
     }
 
 }

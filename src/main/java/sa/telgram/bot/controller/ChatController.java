@@ -6,7 +6,7 @@ import lombok.SneakyThrows;
 import org.telegram.telegrambots.meta.api.methods.send.SendMessage;
 import org.telegram.telegrambots.meta.exceptions.TelegramApiException;
 import org.telegram.telegrambots.meta.generics.TelegramClient;
-import sa.telgram.bot.core.annotation.StatusMapping;
+import sa.telgram.bot.core.annotation.MessageMapping;
 import sa.telgram.bot.core.annotation.TelegramBotController;
 import sa.telgram.bot.core.model.TelegramMessage;
 
@@ -28,35 +28,35 @@ public class ChatController {
         bot.execute(run);
     }
 
-    @StatusMapping(value = "INITIAL_STATUS")
-    public String h0(TelegramMessage message) throws TelegramApiException {
+    @MessageMapping(status = "INITIAL_STATUS")
+    public void h0(TelegramMessage message) {
         handler(message);
-        return "FIRST";
+        message.setStatus("FIRST");
     }
 
 
-    @StatusMapping(value = "FIRST")
-    public String h1(TelegramMessage message) throws TelegramApiException {
+    @MessageMapping(status = "FIRST")
+    public void h1(TelegramMessage message) {
         handler(message);
-        return "SECOND";
+        message.setStatus("SECOND");
     }
 
-    @StatusMapping(value = "SECOND")
-    public String h2(TelegramMessage message) {
+    @MessageMapping(status = "SECOND")
+    public void h2(TelegramMessage message) {
         handler(message);
-        return "THIRD";
+        message.setStatus("THIRD");
     }
 
-    @StatusMapping(value = "THIRD")
-    public String h3(TelegramMessage message) {
+    @MessageMapping(status = "THIRD")
+    public void h3(TelegramMessage message) {
         handler(message);
-        return "FORTH";
+        message.setStatus("FORTH");
     }
 
-    @StatusMapping(value = "FORTH")
-    public String h4(TelegramMessage message) {
+    @MessageMapping(status = "FORTH")
+    public void h4(TelegramMessage message) {
         handler(message);
-        return "INITIAL_STATUS";
+        message.setStatus("INITIAL_STATUS");
     }
 
 }

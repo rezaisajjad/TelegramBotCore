@@ -8,9 +8,12 @@ spring:
     import: optional:file:.env[.properties]
   datasource:
     url: ${DATABASE_URL}
-    username: ${DATABASE_USER_NAME}
+    username: ${DATABASE_USERNAME}
     password: ${DATABASE_PASSWORD}
-    driverClassName: ${DATABASE_DRIVER}
+    driverClassName: org.postgresql.Driver
   jpa:
     hibernate:
       ddl-auto: update
+    properties:
+      hibernate:
+        dialect: org.hibernate.dialect.PostgreSQLDialect

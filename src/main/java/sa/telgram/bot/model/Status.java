@@ -17,7 +17,7 @@ import lombok.NoArgsConstructor;
 @Builder
 public class Status {
     @Id
-    private Long id;
+    private String key;
 
     @Column(nullable = false)
     private String status;

@@ -12,7 +12,7 @@ public class ApplicationRunnerImp implements org.springframework.boot.Applicatio
     private final LongPollingUpdateConsumer updateConsumer;
 
     @Value("${bot.token}")
-    String TOKEN;
+    private String TOKEN;
 
     @Override
     public void run(ApplicationArguments args) throws Exception {

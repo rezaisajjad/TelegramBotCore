@@ -1,15 +1,15 @@
 package sa.telgram.bot.core.component.imp;
 
 import lombok.SneakyThrows;
+import org.jetbrains.annotations.NotNull;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.ApplicationContext;
 import org.springframework.core.annotation.AnnotationUtils;
-import sa.telgram.bot.core.annotation.StatusMapping;
+import sa.telgram.bot.core.annotation.MessageMapping;
 import sa.telgram.bot.core.annotation.TelegramBotController;
+import sa.telgram.bot.core.component.Message;
 import sa.telgram.bot.core.component.StatusDispatcher;
-import sa.telgram.bot.core.model.TelegramMessage;
 
 import java.lang.invoke.MethodHandle;
 import java.lang.invoke.MethodHandles;
@@ -20,11 +20,11 @@ import java.util.Map;
 public class StatusDispatcherImp implements StatusDispatcher {
 
     private static final Logger log = LoggerFactory.getLogger(StatusDispatcherImp.class);
-    private final Map<String, MethodHandle> handlers = new HashMap<>();
+    private final Map<String, MethodHandle> handles = new HashMap<>();
     private ApplicationContext applicationContext;
 
     @Override
-    public void setApplicationContext(ApplicationContext context) {
+    public void setApplicationContext(@NotNull ApplicationContext context) {
         this.applicationContext = context;
         initializeHandlers();
     }
@@ -38,15 +38,15 @@ public class StatusDispatcherImp implements StatusDispatcher {
         for (Object controller : controllers.values()) {
             Method[] methods = controller.getClass().getMethods();
             for (Method method : methods) {
-                StatusMapping mapping = AnnotationUtils.findAnnotation(method, StatusMapping.class);
+                MessageMapping mapping = AnnotationUtils.findAnnotation(method, MessageMapping.class);
                 if (mapping != null) {
                     try {
                         MethodHandle methodHandle = lookup.unreflect(method).bindTo(controller);
-                        handlers.put(mapping.value(), methodHandle);
-                        log.info("status mapped :: {}", mapping.value());
+                        handles.put(mapping.status(), methodHandle);
+                        log.info("status mapped :: {}", mapping.status());
                     } catch (Exception e) {
                         log.warn("error while mapping status :: {} :: {}",
-                                 mapping.value(),
+                                 mapping.status(),
                                  e.getMessage());
                     }
                 }
@@ -55,15 +55,15 @@ public class StatusDispatcherImp implements StatusDispatcher {
         log.info("End StatusDispatcherImp.initializeHandlers");
     }
 
-    public String dispatch(TelegramMessage message) {
-        MethodHandle handler = handlers.get(message.getStatus());
-        if (handler == null) {
-            throw new IllegalArgumentException("No handler found for " + message.getStatus());
+    public void dispatch(Message message) {
+        MethodHandle handle = handles.get(message.getStatus());
+        if (handle == null) {
+            throw new IllegalArgumentException("No handle found for " + message.getStatus());
         }
         try {
-            return (String) handler.invoke(message);
+            handle.invoke(message);
         } catch (Throwable e) {
-            throw new RuntimeException("Failed to invoke handler", e);
+            throw new RuntimeException("Failed to invoke handle", e);
         }
     }
 }

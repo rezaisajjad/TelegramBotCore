@@ -7,6 +7,10 @@ import java.lang.annotation.Target;
 
 @Target(ElementType.METHOD)
 @Retention(RetentionPolicy.RUNTIME)
-public @interface StatusMapping {
-    String value();
+public @interface MessageMapping {
+    String status();
+
+    String message() default "";
+
+    String regex() default "";
 }

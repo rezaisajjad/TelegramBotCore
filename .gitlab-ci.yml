@@ -81,12 +81,14 @@ deploy_prod:
         # Pull the new image
         docker pull $IMAGE_TAG &&
         
+        ls &&
+        
         # Run the new container
         docker run -d \
           --name java-app-container \
           --restart always \
           -p 8080:8080 \
-          --env-file .env \
+          --env-file ./.env \
           $IMAGE_TAG
       "
   only:

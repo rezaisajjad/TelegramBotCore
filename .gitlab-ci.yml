@@ -21,6 +21,7 @@ build_app:
   stage: build
   script:
     - mvn clean package -DskipTests
+    - java -jar target/your-app-name-SNAPSHOT.jar
   artifacts:
     paths:
       - target/*.jar

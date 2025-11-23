@@ -12,7 +12,7 @@ WORKDIR /app
 # 4. Copy the JAR file from the CI artifact
 # The 'build_app' stage in your pipeline generates 'target/*.jar'
 # Since the CI passes artifacts to this stage, the 'target' folder exists locally
-COPY target/*.jar app.jar
+COPY target/application.jar app.jar
 
 # 5. Change ownership of the app to the non-root user
 RUN chown spring:spring app.jar

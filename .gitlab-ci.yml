@@ -20,11 +20,10 @@ build_app:
   image: maven:3.9-eclipse-temurin-17
   stage: build
   script:
-    - mvn clean package -DskipTests -Dspring-boot.repackage.classifier=exec
-    - mv target/*.jar target/application.jar
+    - mvn clean package -DskipTests
   artifacts:
     paths:
-      - target/application.jar
+      - target/*.jar
     expire_in: 1 hour
 
 # 2. Run Unit Tests

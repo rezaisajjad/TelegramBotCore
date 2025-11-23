@@ -4,6 +4,8 @@ bot:
     default: ${TELEGRAM_BOT_CONTROLLER_DEFAULT}
 
 spring:
+  config:
+    import: optional:file:.env[.properties]
   datasource:
     url: ${DATABASE_URL}
     username: ${DATABASE_USER_NAME}

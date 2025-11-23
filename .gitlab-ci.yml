@@ -81,8 +81,8 @@ deploy_prod:
         # Pull the new image
         docker pull $IMAGE_TAG &&
         
-        ls &&
-        
+        ls -alF &&
+
         # Run the new container
         docker run -d \
           --name java-app-container \

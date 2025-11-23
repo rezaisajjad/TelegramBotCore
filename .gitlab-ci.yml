@@ -86,6 +86,7 @@ deploy_prod:
           --name java-app-container \
           --restart always \
           -p 8080:8080 \
+          --env-file .env \
           $IMAGE_TAG
       "
   only:

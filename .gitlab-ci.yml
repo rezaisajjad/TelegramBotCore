@@ -61,7 +61,7 @@ deploy_prod:
     # Setup SSH Agent
     - eval $(ssh-agent -s)
     # Add the SSH key stored in GitLab CI/CD Variables
-    - echo "$SSH_PRIVATE_KEY" | tr -d '\r' | ssh-add -
+    - cat $SSH_PRIVATE_KEY | tr -d '\r' | ssh-add -
     # Create .ssh directory and disable host key checking (or add known_hosts)
     - mkdir -p ~/.ssh
     - chmod 700 ~/.ssh

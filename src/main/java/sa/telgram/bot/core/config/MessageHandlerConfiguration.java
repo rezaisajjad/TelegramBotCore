@@ -5,17 +5,17 @@ import org.springframework.boot.autoconfigure.condition.ConditionalOnMissingBean
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import sa.telgram.bot.core.component.MessageHandler;
-import sa.telgram.bot.core.component.StatusRepository;
+import sa.telgram.bot.core.component.StateRepository;
 import sa.telgram.bot.core.component.imp.MessageHandlerImp;
 
 @Configuration
 @RequiredArgsConstructor
 public class MessageHandlerConfiguration {
-    private final StatusRepository statusRepository;
+    private final StateRepository stateRepository;
 
     @ConditionalOnMissingBean
     @Bean
     MessageHandler messageHandler() {
-        return new MessageHandlerImp(statusRepository);
+        return new MessageHandlerImp(stateRepository);
     }
 }

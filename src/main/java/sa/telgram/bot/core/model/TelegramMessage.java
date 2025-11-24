@@ -12,7 +12,7 @@ public class TelegramMessage implements Message {
     private final Update update;
 
     @Getter @Setter
-    private String status;
+    private String state;
 
     @Override
     public String getKey() {

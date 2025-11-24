@@ -1,7 +1,7 @@
 package sa.telgram.bot.core.component;
 
-public interface StatusRepository {
-    String getStatus(Message message);
+public interface StateRepository {
+    String getState(Message message);
 
     void update(Message message);
 }

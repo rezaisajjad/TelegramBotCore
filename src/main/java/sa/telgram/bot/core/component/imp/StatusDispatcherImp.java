@@ -42,11 +42,11 @@ public class StatusDispatcherImp implements StatusDispatcher {
                 if (mapping != null) {
                     try {
                         MethodHandle methodHandle = lookup.unreflect(method).bindTo(controller);
-                        handles.put(mapping.status(), methodHandle);
-                        log.info("status mapped :: {}", mapping.status());
+                        handles.put(mapping.state(), methodHandle);
+                        log.info("state mapped :: {}", mapping.state());
                     } catch (Exception e) {
-                        log.warn("error while mapping status :: {} :: {}",
-                                 mapping.status(),
+                        log.warn("error while mapping state :: {} :: {}",
+                                 mapping.state(),
                                  e.getMessage());
                     }
                 }
@@ -56,9 +56,9 @@ public class StatusDispatcherImp implements StatusDispatcher {
     }
 
     public void dispatch(Message message) {
-        MethodHandle handle = handles.get(message.getStatus());
+        MethodHandle handle = handles.get(message.getState());
         if (handle == null) {
-            throw new IllegalArgumentException("No handle found for " + message.getStatus());
+            throw new IllegalArgumentException("No handle found for " + message.getState());
         }
         try {
             handle.invoke(message);

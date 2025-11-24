@@ -11,5 +11,7 @@ import java.lang.annotation.Target;
 @Retention(RetentionPolicy.RUNTIME)
 @Component
 public @interface TelegramBotController {
-    //TODO: add status and message mappings
+    String state() default "";
+
+    String message() default "";
 }

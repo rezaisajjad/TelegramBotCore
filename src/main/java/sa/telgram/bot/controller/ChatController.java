@@ -4,7 +4,6 @@ package sa.telgram.bot.controller;
 import lombok.RequiredArgsConstructor;
 import lombok.SneakyThrows;
 import org.telegram.telegrambots.meta.api.methods.send.SendMessage;
-import org.telegram.telegrambots.meta.exceptions.TelegramApiException;
 import org.telegram.telegrambots.meta.generics.TelegramClient;
 import sa.telgram.bot.core.annotation.MessageMapping;
 import sa.telgram.bot.core.annotation.TelegramBotController;
@@ -23,40 +22,43 @@ public class ChatController {
         var run = SendMessage.builder()
                              .chatId(update.getMessage().getChatId())
                              .text(update.getMessage()
-                                         .getText() + "\n" + message.getStatus() + "\n" + LocalDateTime.now())
+                                         .getText() + "\n" + message.getState() + "\n" + LocalDateTime.now() + "\n" + message.getRoles())
                              .build();
         bot.execute(run);
     }
 
-    @MessageMapping(status = "INITIAL_STATUS")
+    @MessageMapping(state = "INITIAL_STATUS")
     public void h0(TelegramMessage message) {
         handler(message);
-        message.setStatus("FIRST");
+        message.setState("FIRST");
     }
 
 
-    @MessageMapping(status = "FIRST")
+    @MessageMapping(state = "FIRST")
     public void h1(TelegramMessage message) {
         handler(message);
-        message.setStatus("SECOND");
+        message.setState("SECOND");
+        message.addRole("SECOND");
     }
 
-    @MessageMapping(status = "SECOND")
+    @MessageMapping(state = "SECOND")
     public void h2(TelegramMessage message) {
         handler(message);
-        message.setStatus("THIRD");
+        message.setState("THIRD");
+        message.addRole("THIRD");
     }
 
-    @MessageMapping(status = "THIRD")
+    @MessageMapping(state = "THIRD")
     public void h3(TelegramMessage message) {
         handler(message);
-        message.setStatus("FORTH");
+        message.setState("FORTH");
+        message.removeRole("THIRD");
     }
 
-    @MessageMapping(status = "FORTH")
+    @MessageMapping(state = "FORTH")
     public void h4(TelegramMessage message) {
         handler(message);
-        message.setStatus("INITIAL_STATUS");
+        message.setState("INITIAL_STATUS");
     }
 
 }

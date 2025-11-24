@@ -2,9 +2,9 @@ package sa.telgram.bot.repository;
 
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.stereotype.Repository;
-import sa.telgram.bot.model.Status;
+import sa.telgram.bot.model.State;
 
 @Repository
-public interface StatusRepository extends JpaRepository<Status, String> {
+public interface StateRepository extends JpaRepository<State, String> {
 
 }

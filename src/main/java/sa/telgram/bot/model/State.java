@@ -15,10 +15,10 @@ import lombok.NoArgsConstructor;
 @NoArgsConstructor
 @AllArgsConstructor
 @Builder
-public class Status {
+public class State {
     @Id
     private String key;
 
     @Column(nullable = false)
-    private String status;
+    private String state;
 }

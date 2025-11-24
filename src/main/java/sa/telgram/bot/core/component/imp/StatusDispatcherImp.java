@@ -8,7 +8,7 @@ import org.springframework.context.ApplicationContext;
 import org.springframework.core.annotation.AnnotationUtils;
 import sa.telgram.bot.core.annotation.MessageMapping;
 import sa.telgram.bot.core.annotation.TelegramBotController;
-import sa.telgram.bot.core.component.Message;
+import sa.telgram.bot.core.component.message.Message;
 import sa.telgram.bot.core.component.StatusDispatcher;
 
 import java.lang.invoke.MethodHandle;

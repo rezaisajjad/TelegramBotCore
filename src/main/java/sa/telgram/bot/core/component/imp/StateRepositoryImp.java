@@ -1,7 +1,7 @@
 package sa.telgram.bot.core.component.imp;
 
 import org.springframework.beans.factory.annotation.Value;
-import sa.telgram.bot.core.component.Message;
+import sa.telgram.bot.core.component.message.Message;
 import sa.telgram.bot.core.component.StateRepository;
 
 import java.util.HashMap;
@@ -14,12 +14,12 @@ public class StateRepositoryImp implements StateRepository {
     private String DEFAULT;
 
     @Override
-    public String getState(Message message) {
-        return statusMap.getOrDefault(message.getKey(), DEFAULT);
+    public String getState(String key) {
+        return statusMap.getOrDefault(key, DEFAULT);
     }
 
     @Override
-    public void update(Message message) {
-        statusMap.put(message.getKey(), message.getState());
+    public void update(String key, String state) {
+        statusMap.put(key, state);
     }
 }

@@ -2,20 +2,36 @@ package sa.telgram.bot.core.model;
 
 import lombok.Getter;
 import lombok.RequiredArgsConstructor;
-import lombok.Setter;
 import org.telegram.telegrambots.meta.api.objects.Update;
-import sa.telgram.bot.core.component.Message;
+import sa.telgram.bot.core.component.RoleManager;
+import sa.telgram.bot.core.component.StateRepository;
 
 @RequiredArgsConstructor
-public class TelegramMessage implements Message {
+public class TelegramMessage extends TelegramMessageAbs {
     @Getter
     private final Update update;
 
-    @Getter @Setter
-    private String state;
+    private final StateRepository stateRepository;
+
+    private final RoleManager roleManager;
 
     @Override
-    public String getKey() {
+    public String getStateKey() {
         return update.getMessage().getChatId().toString();
+    }
+
+    @Override
+    public String getRoleKey() {
+        return update.getMessage().getChatId().toString();
+    }
+
+    @Override
+    StateRepository getStateRepository() {
+        return stateRepository;
+    }
+
+    @Override
+    RoleManager getRoleManager() {
+        return roleManager;
     }
 }

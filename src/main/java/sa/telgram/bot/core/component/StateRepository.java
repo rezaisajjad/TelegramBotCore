@@ -1,7 +1,9 @@
 package sa.telgram.bot.core.component;
 
-public interface StateRepository {
-    String getState(Message message);
+import sa.telgram.bot.core.component.message.Message;
 
-    void update(Message message);
+public interface StateRepository {
+    String getState(String key);
+
+    void update(String key, String state);
 }

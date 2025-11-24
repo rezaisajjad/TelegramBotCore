@@ -68,6 +68,7 @@ deploy_prod:
     - echo -e "Host *\n\tStrictHostKeyChecking no\n\n" > ~/.ssh/config
   script:
     - echo "Deploying to $SERVER_IP..."
+    - scp .env $SERVER_USER@$SERVER_IP:~/.env.prod
     - |
       ssh $SERVER_USER@$SERVER_IP "
         # Login to GitLab Registry using the ephemeral CI Job Token
@@ -81,11 +82,15 @@ deploy_prod:
         # Pull the new image
         docker pull $IMAGE_TAG &&
         
+        ls -alF &&
+        ls -alF ~/ &&
+
         # Run the new container
         docker run -d \
           --name java-app-container \
           --restart always \
           -p 8080:8080 \
+          --env-file ~/.env.prod \
           $IMAGE_TAG
       "
   only:

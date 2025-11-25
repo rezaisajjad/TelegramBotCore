@@ -56,42 +56,40 @@ deploy_prod:
   stage: deploy
   image: alpine:latest
   before_script:
-    # Install SSH client
     - apk add --no-cache openssh-client
-    # Setup SSH Agent
     - eval $(ssh-agent -s)
-    # Add the SSH key stored in GitLab CI/CD Variables
-    - cat "$SSH_PRIVATE_KEY" | tr -d '\r' | ssh-add -
-    # Create .ssh directory and disable host key checking (or add known_hosts)
+    - echo "$SSH_PRIVATE_KEY" | tr -d '\r' | ssh-add -
     - mkdir -p ~/.ssh
     - chmod 700 ~/.ssh
     - echo -e "Host *\n\tStrictHostKeyChecking no\n\n" > ~/.ssh/config
   script:
     - echo "Deploying to $SERVER_IP..."
+    
+    # 1. Copy the docker-compose file
+    - scp docker-compose.yml $SERVER_USER@$SERVER_IP:~/docker-compose.yml
+    
+    # 2. Copy the .env file
     - scp .env $SERVER_USER@$SERVER_IP:~/.env.prod
+    
+    # 3. Execute commands on the remote server
     - |
       ssh $SERVER_USER@$SERVER_IP "
-        # Login to GitLab Registry using the ephemeral CI Job Token
-        # Note: variable expansion happens on the runner before sending to server
-        docker login -u gitlab-ci-token -p $CI_JOB_TOKEN $CI_REGISTRY &&
+        # Add the specific IMAGE_TAG to the .env file so docker-compose can read it
+        echo \"IMAGE_TAG=$IMAGE_TAG\" >> ~/.env.prod
         
-        # Stop and remove the old container (if it exists)
-        docker stop java-app-container || true &&
-        docker rm java-app-container || true &&
+        # Login to GitLab Registry
+        docker login -u gitlab-ci-token -p $CI_JOB_TOKEN $CI_REGISTRY
         
-        # Pull the new image
-        docker pull $IMAGE_TAG &&
+        # Pull the new images (App and Postgres)
+        # passing the env file lets compose substitute the \${IMAGE_TAG}
+        docker compose --env-file .env.prod pull
         
-        ls -alF &&
-        ls -alF ~/ &&
-
-        # Run the new container
-        docker run -d \
-          --name java-app-container \
-          --restart always \
-          -p 8080:8080 \
-          --env-file ~/.env.prod \
-          $IMAGE_TAG
+        # Start services (Detached)
+        # --force-recreate ensures the new image is used even if the container is running
+        docker compose --env-file .env.prod up -d --force-recreate --remove-orphans
+        
+        # Clean up unused images to save space
+        docker image prune -f
       "
   only:
     - main

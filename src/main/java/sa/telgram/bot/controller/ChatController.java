@@ -1,7 +1,6 @@
 package sa.telgram.bot.controller;
 
 
-import lombok.RequiredArgsConstructor;
 import lombok.SneakyThrows;
 import org.telegram.telegrambots.meta.api.methods.send.SendMessage;
 import org.telegram.telegrambots.meta.generics.TelegramClient;
@@ -12,13 +11,11 @@ import sa.telgram.bot.core.model.TelegramMessage;
 import java.time.LocalDateTime;
 
 @TelegramBotController
-@RequiredArgsConstructor
-public class ChatController {
-    private final TelegramClient bot;
+public record ChatController(TelegramClient bot) {
 
     @SneakyThrows
     void handler(TelegramMessage message) {
-        var update = message.getUpdate();
+        var update =  message.getUpdate();
         var run = SendMessage.builder()
                              .chatId(update.getMessage().getChatId())
                              .text(update.getMessage()

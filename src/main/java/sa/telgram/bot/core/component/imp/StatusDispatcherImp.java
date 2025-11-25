@@ -134,6 +134,7 @@ class MethodMapping {
     }
 
     private boolean checkHasRoles(Message message) {
+        if (isNull(roles)) return true;
         for (String role : roles)
             if (!message.hasRole(role))
                 return false;

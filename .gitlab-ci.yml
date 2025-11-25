@@ -75,8 +75,8 @@ deploy_prod:
     - |
       ssh $SERVER_USER@$SERVER_IP "
         # Add the specific IMAGE_TAG to the .env file so docker-compose can read it
-        echo -e "\n" >> ~/.env.prod
-        echo -e \"\nIMAGE_TAG=$IMAGE_TAG\" >> ~/.env.prod
+        echo -e >> ~/.env.prod
+        echo \"IMAGE_TAG=$IMAGE_TAG\" >> ~/.env.prod
         
         # Login to GitLab Registry
         docker login -u gitlab-ci-token -p $CI_JOB_TOKEN $CI_REGISTRY

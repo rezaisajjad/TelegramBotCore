@@ -6,4 +6,6 @@ public interface State {
     String getState();
 
     void setState(String state);
+
+    boolean hasState();
 }

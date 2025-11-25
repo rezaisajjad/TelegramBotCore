@@ -20,9 +20,13 @@ public abstract class TelegramMessageAbs implements Message {
 
     @Override
     public void setState(String state) {
-        getStateRepository().update(getStateKey(), state);
+        getStateRepository().update(getStateKey(), state.trim());
     }
 
+    @Override
+    public boolean hasState() {
+        return !getState().isBlank();
+    }
 
     @Override
     public Set<String> getRoles() {
@@ -31,12 +35,12 @@ public abstract class TelegramMessageAbs implements Message {
 
     @Override
     public void addRole(String role) {
-        getRoleManager().addRole(getRoleKey(), role);
+        getRoleManager().addRole(getRoleKey(), role.trim());
     }
 
     @Override
     public void addRoles(List<String> rolesList) {
-        getRoleManager().addRoles(getRoleKey(), rolesList);
+        getRoleManager().addRoles(getRoleKey(), rolesList.stream().map(String::trim).toList());
     }
 
     @Override

@@ -4,13 +4,20 @@ import java.lang.annotation.ElementType;
 import java.lang.annotation.Retention;
 import java.lang.annotation.RetentionPolicy;
 import java.lang.annotation.Target;
+import java.util.List;
 
 @Target(ElementType.METHOD)
 @Retention(RetentionPolicy.RUNTIME)
 public @interface MessageMapping {
-    String state();
+    String state() default "";
 
     String message() default "";
 
-    String regex() default "";
+    String messageRegex() default "";
+
+    String callback() default "";
+
+    String callbackRegex() default "";
+
+    String[] roles() default {};
 }

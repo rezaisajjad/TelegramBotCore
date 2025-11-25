@@ -65,31 +65,29 @@ deploy_prod:
   script:
     - echo "Deploying to $SERVER_IP..."
     
-    # 1. Copy the docker-compose file
+    # 1. Copy docker-compose.yml
     - scp docker-compose.yml $SERVER_USER@$SERVER_IP:~/docker-compose.yml
     
-    # 2. Copy the .env file
-    - scp .env $SERVER_USER@$SERVER_IP:~/.env.prod
+    # 2. Copy .env (Renaming it to exactly .env works best for Compose)
+    - scp .env $SERVER_USER@$SERVER_IP:~/.env
     
-    # 3. Execute commands on the remote server
+    # 3. Execute commands on remote server
     - |
       ssh $SERVER_USER@$SERVER_IP "
-        # Add the specific IMAGE_TAG to the .env file so docker-compose can read it
-        echo -e >> ~/.env.prod
-        echo \"IMAGE_TAG=$IMAGE_TAG\" >> ~/.env.prod
+        # Append the dynamic CI/CD variables to the .env file
+        # This allows Docker Compose to replace \${IMAGE_TAG} in the YAML
+        echo -e >> ~/.env
+        echo \"IMAGE_TAG=$IMAGE_TAG\" >> ~/.env
         
-        # Login to GitLab Registry
+        # Login to Registry
         docker login -u gitlab-ci-token -p $CI_JOB_TOKEN $CI_REGISTRY
         
-        # Pull the new images (App and Postgres)
-        # passing the env file lets compose substitute the \${IMAGE_TAG}
-        docker compose --env-file .env.prod pull
+        # Pull and Start
+        # Because the file is named .env, docker compose automatically finds the variables
+        docker compose pull
+        docker compose up -d --force-recreate --remove-orphans
         
-        # Start services (Detached)
-        # --force-recreate ensures the new image is used even if the container is running
-        docker compose --env-file .env.prod up -d --force-recreate --remove-orphans
-        
-        # Clean up unused images to save space
+        # Cleanup
         docker image prune -f
       "
   only:

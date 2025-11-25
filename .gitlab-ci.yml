@@ -56,42 +56,39 @@ deploy_prod:
   stage: deploy
   image: alpine:latest
   before_script:
-    # Install SSH client
     - apk add --no-cache openssh-client
-    # Setup SSH Agent
     - eval $(ssh-agent -s)
-    # Add the SSH key stored in GitLab CI/CD Variables
     - cat "$SSH_PRIVATE_KEY" | tr -d '\r' | ssh-add -
-    # Create .ssh directory and disable host key checking (or add known_hosts)
     - mkdir -p ~/.ssh
     - chmod 700 ~/.ssh
     - echo -e "Host *\n\tStrictHostKeyChecking no\n\n" > ~/.ssh/config
   script:
     - echo "Deploying to $SERVER_IP..."
-    - scp .env $SERVER_USER@$SERVER_IP:~/.env.prod
+    
+    # 1. Copy docker-compose.yml
+    - scp docker-compose.yml $SERVER_USER@$SERVER_IP:~/docker-compose.yml
+    
+    # 2. Copy .env (Renaming it to exactly .env works best for Compose)
+    - scp .env $SERVER_USER@$SERVER_IP:~/.env
+    
+    # 3. Execute commands on remote server
     - |
       ssh $SERVER_USER@$SERVER_IP "
-        # Login to GitLab Registry using the ephemeral CI Job Token
-        # Note: variable expansion happens on the runner before sending to server
-        docker login -u gitlab-ci-token -p $CI_JOB_TOKEN $CI_REGISTRY &&
+        # Append the dynamic CI/CD variables to the .env file
+        # This allows Docker Compose to replace \${IMAGE_TAG} in the YAML
+        echo -e >> ~/.env
+        echo \"IMAGE_TAG=$IMAGE_TAG\" >> ~/.env
         
-        # Stop and remove the old container (if it exists)
-        docker stop java-app-container || true &&
-        docker rm java-app-container || true &&
+        # Login to Registry
+        docker login -u gitlab-ci-token -p $CI_JOB_TOKEN $CI_REGISTRY
         
-        # Pull the new image
-        docker pull $IMAGE_TAG &&
+        # Pull and Start
+        # Because the file is named .env, docker compose automatically finds the variables
+        docker compose pull
+        docker compose up -d --force-recreate --remove-orphans
         
-        ls -alF &&
-        ls -alF ~/ &&
-
-        # Run the new container
-        docker run -d \
-          --name java-app-container \
-          --restart always \
-          -p 8080:8080 \
-          --env-file ~/.env.prod \
-          $IMAGE_TAG
+        # Cleanup
+        docker image prune -f
       "
   only:
     - main

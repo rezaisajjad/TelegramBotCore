@@ -70,6 +70,7 @@ public class StatusDispatcherImp implements StatusDispatcher {
         log.info("methodMapping :: {}", methodMapping.orElse(null));
         if (methodMapping.isEmpty()) {
             log.error("No handle found for {}", message);
+            return;
         }
         try {
             methodMapping.get().getHandle().invoke(message);

@@ -78,15 +78,15 @@ deploy_prod:
         # This allows Docker Compose to replace \${IMAGE_TAG} in the YAML
         echo -e >> ~/.env
         echo \"IMAGE_TAG=$IMAGE_TAG\" >> ~/.env
-        
+      
         # Login to Registry
         docker login -u gitlab-ci-token -p $CI_JOB_TOKEN $CI_REGISTRY
-        
+      
         # Pull and Start
         # Because the file is named .env, docker compose automatically finds the variables
         docker compose pull
         docker compose up -d --force-recreate --remove-orphans
-        
+      
         # Cleanup
         docker image prune -f
       "

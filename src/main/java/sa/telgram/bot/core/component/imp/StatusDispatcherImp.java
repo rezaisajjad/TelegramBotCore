@@ -1,6 +1,7 @@
 package sa.telgram.bot.core.component.imp;
 
 import lombok.SneakyThrows;
+import lombok.ToString;
 import org.jetbrains.annotations.NotNull;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -43,14 +44,16 @@ public class StatusDispatcherImp implements StatusDispatcher {
         for (Object controller : controllers.values()) {
             Method[] methods = controller.getClass().getMethods();
             for (Method method : methods) {
-                MessageMapping mapping = AnnotationUtils.findAnnotation(method, MessageMapping.class);
+                MessageMapping mapping = AnnotationUtils.findAnnotation(method,
+                                                                        MessageMapping.class);
                 if (mapping != null) {
                     try {
                         MethodHandle methodHandle = lookup.unreflect(method).bindTo(controller);
-                        methodMappings.add(MethodMapping.of(mapping, methodHandle));
+                        MethodMapping methodMapping = MethodMapping.of(mapping, methodHandle);
+                        methodMappings.add(methodMapping);
+                        log.info("Initialized handler for method mapping :: {}", methodMapping);
                     } catch (Exception e) {
-                        log.warn("error while mapping state :: {}",
-                                 e.getMessage());
+                        log.warn("error while mapping state :: {}", e.getMessage());
                     }
                 }
             }
@@ -59,11 +62,14 @@ public class StatusDispatcherImp implements StatusDispatcher {
     }
 
     public void dispatch(Message message) {
-        Optional<MethodMapping> methodMapping= methodMappings.stream()
-                                 .filter(mapping -> mapping.match(message))
-                                 .findFirst();
+        log.info("new message in chat id of :: {}", message.getUpdate().hasMessage() ? message.getUpdate().getMessage().getChatId() : "no chat id");
+        Optional<MethodMapping> methodMapping = methodMappings.stream()
+                                                              .filter(mapping -> mapping.match(
+                                                                      message))
+                                                              .findFirst();
+        log.info("methodMapping :: {}", methodMapping.orElse(null));
         if (methodMapping.isEmpty()) {
-            throw new IllegalArgumentException("No handle found for " + message.getState());
+            log.error("No handle found for {}", message);
         }
         try {
             methodMapping.get().getHandle().invoke(message);
@@ -74,6 +80,7 @@ public class StatusDispatcherImp implements StatusDispatcher {
 
 }
 
+@ToString
 class MethodMapping {
     private final String state;
     private final String[] roles;
@@ -83,7 +90,8 @@ class MethodMapping {
     private final Pattern callbackRegex;
     private final MethodHandle methodHandle;
 
-    private MethodMapping(String state, String[] roles, String messageFilter, String messageRegex, String callbackFilter, String callbackRegex, MethodHandle methodHandle) {
+    private MethodMapping(String state, String[] roles, String messageFilter, String messageRegex,
+                          String callbackFilter, String callbackRegex, MethodHandle methodHandle) {
         this.state = putStringNullIfBlank(state);
         this.roles = putArrayNullIfEmpty(roles);
         this.messageFilter = putStringNullIfBlank(messageFilter);
@@ -106,31 +114,34 @@ class MethodMapping {
     }
 
     public boolean match(Message message) {
-        if (!checkStateMatches(message)) return false;
-        if (!checkHasRoles(message)) return false;
         Update update = message.getUpdate();
-        if (!checkCallbackMatches(hasCallbackFilter(), update.hasCallbackQuery(), update)) return false;
-        return checkMessageMatches(hasMessageFilter(), update.hasMessage(), update);
+        return checkStateMatches(message) &&
+               checkHasRoles(message) &&
+               checkCallbackMatches(hasCallbackFilter(), update.hasCallbackQuery(), update) &&
+               checkMessageMatches(hasMessageFilter(), update.hasMessage(), update);
     }
 
     public MethodHandle getHandle() {
         return methodHandle;
     }
 
-    private boolean checkCallbackMatches(boolean hasCallbackFilter, boolean hasCallbackQuery, Update update) {
-        return hasCallbackFilter && hasCallbackQuery && !checkIfMatches(update.getMessage().getText(),
-                                                              messageFilter,
-                                                              messageRegex);
+    private boolean checkCallbackMatches(boolean hasCallbackFilter, boolean hasCallbackQuery,
+                                         Update update) {
+        return !hasCallbackFilter ||
+               (hasCallbackQuery &&
+               checkIfMatches(update.getCallbackQuery().getData(), callbackFilter, callbackRegex));
     }
 
-    private boolean checkMessageMatches(boolean hasMessageFilter, boolean hasMessage, Update update) {
-        return hasMessageFilter && hasMessage && !checkIfMatches(update.getCallbackQuery().getData(),
-                                                                        messageFilter,
-                                                                        messageRegex);
+    private boolean checkMessageMatches(boolean hasMessageFilter, boolean hasMessage,
+                                        Update update) {
+        return !hasMessageFilter ||
+               (hasMessage &&
+                checkIfMatches(update.getMessage().getText(), messageFilter, messageRegex));
     }
 
     private boolean checkIfMatches(String text, String filter, Pattern regex) {
-        return text.equals(filter) || regex.matcher(text).matches();
+        return (nonNull(text) && text.equals(filter)) ||
+               (nonNull(regex) && regex.matcher(text).matches());
     }
 
     private boolean checkHasRoles(Message message) {
@@ -142,7 +153,8 @@ class MethodMapping {
     }
 
     private boolean checkStateMatches(Message message) {
-        return !message.hasState() || message.getState().equals(state);
+        return (!message.hasState() && isNull(state)) ||
+               (message.hasState() && message.getState().equals(state));
     }
 
     private boolean hasMessageFilter() {

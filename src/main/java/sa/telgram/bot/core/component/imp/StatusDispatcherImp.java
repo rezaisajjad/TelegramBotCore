@@ -18,6 +18,8 @@ import java.lang.invoke.MethodHandle;
 import java.lang.invoke.MethodHandles;
 import java.lang.reflect.Method;
 import java.util.*;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
 import java.util.regex.Pattern;
 
 import static java.util.Objects.isNull;
@@ -28,6 +30,8 @@ public class StatusDispatcherImp implements StatusDispatcher {
     private static final Logger log = LoggerFactory.getLogger(StatusDispatcherImp.class);
     private final List<MethodMapping> methodMappings = new ArrayList<>();
     private ApplicationContext applicationContext;
+    private final ExecutorService executorService =
+            Executors.newFixedThreadPool(Runtime.getRuntime().availableProcessors() * 2);
 
     @Override
     public void setApplicationContext(@NotNull ApplicationContext context) {
@@ -62,6 +66,11 @@ public class StatusDispatcherImp implements StatusDispatcher {
     }
 
     public void dispatch(Message message) {
+        executorService.submit(() -> dispatchHelper(message));
+    }
+
+    private void dispatchHelper(Message message)
+    {
         log.info("new message in chat id of :: {}", message.getUpdate().hasMessage() ? message.getUpdate().getMessage().getChatId() : "no chat id");
         Optional<MethodMapping> methodMapping = methodMappings.stream()
                                                               .filter(mapping -> mapping.match(

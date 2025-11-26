@@ -3,6 +3,8 @@ package sa.telgram.bot.controller;
 
 import lombok.SneakyThrows;
 import org.springframework.scheduling.annotation.Scheduled;
+import org.telegram.telegrambots.meta.api.methods.ActionType;
+import org.telegram.telegrambots.meta.api.methods.send.SendChatAction;
 import org.telegram.telegrambots.meta.api.methods.send.SendDocument;
 import org.telegram.telegrambots.meta.api.methods.send.SendMessage;
 import org.telegram.telegrambots.meta.api.objects.Document;
@@ -48,18 +50,33 @@ public record ChatController(TelegramClient bot) {
     }
 
     @MessageMapping(messageRegex = "^(https?):\\/\\/([a-zA-Z0-9.-]+)(:[0-9]+)?(\\/[^?#]*\\.[a-zA-Z0-9]+)([?#].*)?$")
-    public void url(TelegramMessage message) throws TelegramApiException, IOException {
+    public void url(TelegramMessage message) throws TelegramApiException {
         Update update = message.getUpdate();
         String link = message.getUpdate().getMessage().getText();
-        String[] links = link.split(".");
+        try {
+            String[] links = link.split("/");
+            bot.execute(SendChatAction.builder()
+                                      .chatId(update.getMessage().getChatId())
+                                      .action(ActionType.UPLOAD_DOCUMENT.toString())
+                                      .build());
 
-        var request = SendDocument.builder()
-                                  .chatId(update.getMessage().getChatId())
-                                  .caption("your file is uploaded to telegram")
-                                  .document(new InputFile(getInputStreamFromUrl(link),
-                                                          Instant.now().toString() + links[links.length - 1]))
-                                  .build();
-        bot.execute(request);
+            var request = SendDocument.builder()
+                                      .chatId(update.getMessage().getChatId())
+                                      .caption("your file is uploaded to telegram")
+                                      .document(new InputFile(getInputStreamFromUrl(link),
+                                                              Instant.now().toString() + links[links.length - 1]))
+                                      .build();
+            bot.execute(request);
+        } catch (Exception e) {
+            bot.execute(SendMessage.builder()
+                                   .chatId(update.getMessage().getChatId())
+                                   .text(update.getMessage().getText() +
+                                         "\n" +
+                                         LocalDateTime.now() +
+                                         "\n" +
+                                         e.getMessage())
+                                   .build());
+        }
     }
 
     /**

@@ -37,7 +37,7 @@ public record ChatController(TelegramClient bot) {
         bot.execute(run);
     }
 
-//    @Scheduled(cron = "0 * * * * *")
+    @Scheduled(cron = "0 * * * * *")
     public void sendMessage() throws TelegramApiException {
         bot.execute(SendMessage.builder()
                                .chatId(83940901L)

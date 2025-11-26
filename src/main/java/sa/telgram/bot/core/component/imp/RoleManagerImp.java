@@ -1,9 +1,8 @@
 package sa.telgram.bot.core.component.imp;
 
 import lombok.RequiredArgsConstructor;
-import org.springframework.beans.factory.annotation.Value;
-import sa.telgram.bot.core.component.message.Message;
 import sa.telgram.bot.core.component.RoleManager;
+import sa.telgram.bot.core.component.message.Message;
 
 import java.util.*;
 
@@ -11,16 +10,9 @@ import java.util.*;
 public class RoleManagerImp implements RoleManager {
     Map<String, Set<String>> roles = new HashMap();
 
-    @Value("${bot.roles.default}")
-    private String DEFAULT_ROLE;
-
-    private Set<String> defaultSet(String key) {
-        return new HashSet<>(List.of(DEFAULT_ROLE));
-    }
-
     @Override
     public Set<String> getRoles(String key) {
-        return roles.computeIfAbsent(key, this::defaultSet);
+        return roles.computeIfAbsent(key, s -> new HashSet<>());
     }
 
     @Override

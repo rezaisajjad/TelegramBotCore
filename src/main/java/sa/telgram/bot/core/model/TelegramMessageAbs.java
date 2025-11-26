@@ -7,6 +7,8 @@ import sa.telgram.bot.core.component.message.Message;
 import java.util.List;
 import java.util.Set;
 
+import static java.util.Objects.nonNull;
+
 public abstract class TelegramMessageAbs implements Message {
 
     abstract StateRepository getStateRepository();
@@ -25,7 +27,7 @@ public abstract class TelegramMessageAbs implements Message {
 
     @Override
     public boolean hasState() {
-        return !getState().isBlank();
+        return nonNull(getState()) && !getState().isBlank();
     }
 
     @Override

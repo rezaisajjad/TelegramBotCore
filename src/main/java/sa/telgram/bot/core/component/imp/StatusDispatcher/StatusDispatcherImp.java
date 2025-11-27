@@ -59,6 +59,7 @@ public class StatusDispatcherImp implements StatusDispatcher {
                 }
             }
         }
+        Collections.sort(handleMatchers);
         log.info("End StatusDispatcherImp.initializeHandlers");
     }
 

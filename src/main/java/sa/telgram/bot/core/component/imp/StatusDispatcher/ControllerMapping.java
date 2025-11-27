@@ -1,12 +1,13 @@
 package sa.telgram.bot.core.component.imp.StatusDispatcher;
 
+import org.jetbrains.annotations.NotNull;
 import sa.telgram.bot.core.component.message.Message;
 
 import java.util.*;
 
 import static java.util.Objects.nonNull;
 
-public class ControllerMapping {
+public class ControllerMapping implements Comparable<ControllerMapping> {
     private final Matcher controllerMatcher;
     private final List<Matcher> methodMatchers = new ArrayList<>();
 
@@ -26,5 +27,10 @@ public class ControllerMapping {
                                  .findFirst()
                                  .orElse(null);
         return null;
+    }
+
+    @Override
+    public int compareTo(@NotNull ControllerMapping o) {
+        return controllerMatcher.compareTo(o.controllerMatcher);
     }
 }

@@ -19,4 +19,6 @@ public @interface MessageMapping {
     String callbackRegex() default "";
 
     String[] roles() default {};
+
+    int priority() default 0;
 }

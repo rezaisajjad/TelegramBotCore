@@ -68,7 +68,7 @@ public class StatusDispatcherImp implements StatusDispatcher {
     }
 
     private void dispatchHelper(Message message) {
-        log.info("new message in chat id of :: {}",
+        log.info("new message from [chat id = {}]",
                  message.getUpdate().hasMessage() ? message.getUpdate()
                                                            .getMessage()
                                                            .getChatId() : "no chat id");

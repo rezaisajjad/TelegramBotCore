@@ -4,7 +4,6 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import sa.telgram.bot.core.component.RoleManager;
-import sa.telgram.bot.core.component.message.Message;
 import sa.telgram.bot.model.Role;
 import sa.telgram.bot.repository.RoleRepository;
 
@@ -15,7 +14,7 @@ import java.util.Set;
 
 @Service
 @RequiredArgsConstructor
-class RoleService implements RoleManager {
+public class RoleService implements RoleManager {
     private final RoleRepository roleRepository;
 
     @Override
@@ -72,6 +71,28 @@ class RoleService implements RoleManager {
         return roleRepository.findByKey(key)
                              .map(roleEntity -> roleEntity.getRoles().contains(role))
                              .orElse(false);
+    }
+
+    @Transactional(readOnly = true)
+    public List<String> getKeysContainingRole(String value) {
+        if (value == null) return Collections.emptyList();
+        return roleRepository.findByRoles(value)
+                             .stream()
+                             .map(Role::getKey)
+                             .toList();
+    }
+
+    @Transactional(readOnly = true)
+    public boolean roleExists(String role) {
+        if (role == null) return false;
+        return roleRepository.existsByRoles(role);
+    }
+
+    @Transactional
+    public boolean setRoleIfNotExist(String key, String role) {
+        if (roleExists(role)) return false;
+        addRole(key, role);
+        return true;
     }
 
     private Role getOrCreateRole(String key) {

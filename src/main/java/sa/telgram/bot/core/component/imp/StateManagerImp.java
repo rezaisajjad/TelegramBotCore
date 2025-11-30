@@ -1,11 +1,11 @@
 package sa.telgram.bot.core.component.imp;
 
-import sa.telgram.bot.core.component.StateRepository;
+import sa.telgram.bot.core.component.StateManager;
 
 import java.util.HashMap;
 import java.util.Map;
 
-public class StateRepositoryImp implements StateRepository {
+public class StateManagerImp implements StateManager {
     private final Map<String, String> statusMap = new HashMap<>();
 
     @Override

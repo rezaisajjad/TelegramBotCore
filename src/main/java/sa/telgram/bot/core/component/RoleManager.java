@@ -1,7 +1,5 @@
 package sa.telgram.bot.core.component;
 
-import sa.telgram.bot.core.component.message.Message;
-
 import java.util.List;
 import java.util.Set;
 
@@ -17,6 +15,4 @@ public interface RoleManager {
     void removeRoles(String key, List<String> roles);
 
     boolean hasRole(String key, String role);
-
-    void update(Message message);
 }

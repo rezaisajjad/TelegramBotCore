@@ -6,7 +6,7 @@ import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.telegram.telegrambots.longpolling.interfaces.LongPollingUpdateConsumer;
 import sa.telgram.bot.core.component.RoleManager;
-import sa.telgram.bot.core.component.StateRepository;
+import sa.telgram.bot.core.component.StateManager;
 import sa.telgram.bot.core.component.StatusDispatcher;
 import sa.telgram.bot.core.component.imp.UpdateConsumerImp;
 
@@ -15,12 +15,12 @@ import sa.telgram.bot.core.component.imp.UpdateConsumerImp;
 @RequiredArgsConstructor
 public class UpdateConsumerConfiguration {
     private final StatusDispatcher dispatcher;
-    private final StateRepository stateRepository;
+    private final StateManager stateManager;
     private final RoleManager roleManager;
 
     @ConditionalOnMissingBean
     @Bean
     public LongPollingUpdateConsumer updateConsumer() {
-        return new UpdateConsumerImp(dispatcher, stateRepository, roleManager);
+        return new UpdateConsumerImp(dispatcher, stateManager, roleManager);
     }
 }

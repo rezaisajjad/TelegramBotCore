@@ -1,7 +1,7 @@
 package sa.telgram.bot.core.model;
 
 import sa.telgram.bot.core.component.RoleManager;
-import sa.telgram.bot.core.component.StateRepository;
+import sa.telgram.bot.core.component.StateManager;
 import sa.telgram.bot.core.component.message.Message;
 
 import java.util.List;
@@ -11,18 +11,18 @@ import static java.util.Objects.nonNull;
 
 public abstract class TelegramMessageAbs implements Message {
 
-    abstract StateRepository getStateRepository();
+    abstract StateManager getStateManager();
 
     abstract RoleManager getRoleManager();
 
     @Override
     public String getState() {
-        return getStateRepository().getState(getStateKey());
+        return getStateManager().getState(getStateKey());
     }
 
     @Override
     public void setState(String state) {
-        getStateRepository().update(getStateKey(), state.trim());
+        getStateManager().update(getStateKey(), state.trim());
     }
 
     @Override

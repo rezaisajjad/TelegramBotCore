@@ -39,9 +39,4 @@ public class RoleManagerImp implements RoleManager {
     public boolean hasRole(String key, String role) {
         return getRoles(key).contains(role);
     }
-
-    @Override
-    public void update(Message message) {
-        roles.put(message.getRoleKey(), message.getRoles());
-    }
 }

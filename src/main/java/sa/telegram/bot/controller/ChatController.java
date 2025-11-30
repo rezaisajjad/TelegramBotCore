@@ -1,6 +1,7 @@
 package sa.telegram.bot.controller;
 
 
+import lombok.SneakyThrows;
 import org.modelmapper.ModelMapper;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.telegram.telegrambots.meta.api.methods.send.SendMessage;
@@ -16,6 +17,8 @@ import sa.telegram.bot.service.UserService;
 
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
+import java.util.ArrayList;
+import java.util.List;
 
 @TelegramBotController
 @MessageMapping
@@ -23,11 +26,27 @@ public record ChatController(TelegramClient bot,
                              RoleService roleService,
                              UserService userService,
                              ModelMapper modelMapper) {
+    private static final List<Long> timerIds = new ArrayList<>();
+
+    @MessageMapping(message = "add timer")
+    public void addTimer(Message message) throws TelegramApiException {
+        timerIds.add(message.getUpdate().getMessage().getChatId());
+    }
+
+    @MessageMapping(message = "remove timer")
+    public void removeTimer(Message message) throws TelegramApiException {
+        timerIds.remove(message.getUpdate().getMessage().getChatId());
+    }
 
     @Scheduled(cron = "0 * * * * *")
-    public void sendMessage() throws TelegramApiException {
+    public  void sendTimer(){
+        timerIds.parallelStream().forEach(id -> sendMessage(id, ""));
+    }
+
+    @SneakyThrows
+    private void sendMessage(Long id ,String text){
         bot.execute(SendMessage.builder()
-                               .chatId(83940901L)
+                               .chatId(id)
                                .text(LocalDateTime.now()
                                                   .format(DateTimeFormatter.ofPattern(
                                                           "yyyy-MM-dd\nHH:mm:ss")))
@@ -35,25 +54,19 @@ public record ChatController(TelegramClient bot,
     }
 
     @MessageMapping(priority = 1000)
-    public void invalid(Message message){
+    public void invalid(Message message) throws TelegramApiException {
         Update update = message.getUpdate();
         if(update.hasMessage())
             userService.saveOrUpdate(modelMapper.map(update.getMessage().getFrom(), User.class));
+
+        sendMessage(update.getMessage().getChatId(), update.getMessage().getText());
     }
 
     @MessageMapping(message = "set admin")
     public void handle1(Message message) throws TelegramApiException {
         var added = roleService.setRoleIfNotExist(message.getRoleKey(), "ADMIN");
-
-
-        bot.execute(SendMessage.builder()
-                               .chatId(message.getUpdate().getMessage().getChatId())
-                               .text(added ? "admin is set" : "failed admin is already set" + "\n" +
-                                     LocalDateTime.now()
-                                                  .format(DateTimeFormatter.ofPattern(
-                                                          "yyyy-MM-dd\nHH:mm:ss")))
-                               .build());
-        System.out.println("\t" + message.getUpdate().getMessage().getText());
+        sendMessage(message.getUpdate().getMessage().getChatId(),
+                    added ? "admin is set" : "failed admin is already set");
     }
 
 }
